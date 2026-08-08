@@ -1,0 +1,68 @@
+{% extends "citas/base.html" %}
+{% block titulo %}Cita {{ cita.folio }} — Administración de Citas{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-4">Cita {{ cita.folio }}</h1>
+
+<div class="card bg-white mb-3" style="max-width: 640px;">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Folio</dt>
+            <dd class="col-sm-8">{{ cita.folio }}</dd>
+
+            <dt class="col-sm-4">Paciente</dt>
+            <dd class="col-sm-8">{{ cita.paciente }}</dd>
+
+            <dt class="col-sm-4">Teléfono</dt>
+            <dd class="col-sm-8">{{ cita.telefono }}</dd>
+
+            <dt class="col-sm-4">Fecha y hora</dt>
+            <dd class="col-sm-8">{{ cita.fecha_hora }}</dd>
+
+            <dt class="col-sm-4">Motivo</dt>
+            <dd class="col-sm-8">{{ cita.motivo }}</dd>
+
+            <dt class="col-sm-4">Estado</dt>
+            <dd class="col-sm-8">
+                <span class="badge
+                    {% if cita.estado == 'PENDIENTE' %}text-bg-warning
+                    {% elif cita.estado == 'CONFIRMADA' %}text-bg-info
+                    {% elif cita.estado == 'ATENDIDA' %}text-bg-success
+                    {% else %}text-bg-secondary{% endif %}">
+                    {{ cita.get_estado_display }}
+                </span>
+            </dd>
+
+            <dt class="col-sm-4">Notas</dt>
+            <dd class="col-sm-8">{{ cita.notas|default:"—" }}</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-primary" href="{% url 'citas:editar' cita.folio %}">Editar</a>
+
+    {% if cita.estado == 'PENDIENTE' %}
+    <form method="post" action="{% url 'citas:confirmar' cita.folio %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-info">Confirmar</button>
+    </form>
+    {% endif %}
+
+    {% if cita.estado == 'CONFIRMADA' %}
+    <form method="post" action="{% url 'citas:atender' cita.folio %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-success">Marcar como atendida</button>
+    </form>
+    {% endif %}
+
+    {% if cita.estado == 'PENDIENTE' or cita.estado == 'CONFIRMADA' %}
+    <form method="post" action="{% url 'citas:cancelar' cita.folio %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-warning">Cancelar</button>
+    </form>
+    {% endif %}
+
+    <a class="btn btn-outline-danger" href="{% url 'citas:eliminar' cita.folio %}">Eliminar</a>
+    <a class="btn btn-outline-secondary" href="{% url 'citas:lista' %}">Volver a la lista</a>
+</div>
+{% endblock %}

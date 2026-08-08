@@ -1,0 +1,52 @@
+{% extends "citas/base.html" %}
+{% block titulo %}{% if object %}Editar Cita {{ object.folio }}{% else %}Nueva Cita{% endif %} — Administración de Citas{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-4">{% if object %}Editar Cita {{ object.folio }}{% else %}Nueva Cita{% endif %}</h1>
+
+{% if form.non_field_errors %}
+<div class="alert alert-danger">{{ form.non_field_errors }}</div>
+{% endif %}
+
+<form method="post" class="card p-4 bg-white" style="max-width: 640px;">
+    {% csrf_token %}
+
+    <div class="mb-3">
+        <label for="{{ form.paciente.id_for_label }}" class="form-label">Paciente</label>
+        {{ form.paciente }}
+        {% for error in form.paciente.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+    </div>
+
+    <div class="mb-3">
+        <label for="{{ form.telefono.id_for_label }}" class="form-label">Teléfono</label>
+        {{ form.telefono }}
+        {% for error in form.telefono.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+    </div>
+
+    <div class="mb-3">
+        <label for="{{ form.fecha_hora.id_for_label }}" class="form-label">Fecha y hora</label>
+        {{ form.fecha_hora }}
+        {% for error in form.fecha_hora.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+    </div>
+
+    <div class="mb-3">
+        <label for="{{ form.motivo.id_for_label }}" class="form-label">Motivo</label>
+        {{ form.motivo }}
+        {% for error in form.motivo.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+    </div>
+
+    <div class="mb-3">
+        <label for="{{ form.notas.id_for_label }}" class="form-label">Notas (opcional)</label>
+        {{ form.notas }}
+        {% for error in form.notas.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        {% if object %}
+        <a class="btn btn-outline-secondary" href="{% url 'citas:detalle' object.folio %}">Cancelar</a>
+        {% else %}
+        <a class="btn btn-outline-secondary" href="{% url 'citas:lista' %}">Cancelar</a>
+        {% endif %}
+    </div>
+</form>
+{% endblock %}
